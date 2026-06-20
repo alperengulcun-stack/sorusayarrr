@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soru Sayar</title>
+
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/4712/4712109.png">
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background: linear-gradient(135deg,#111,#222);
+    color:white;
+    padding:15px;
+}
+
+h1{
+    text-align:center;
+}
+
+#sayac{
+    font-size:70px;
+    text-align:center;
+    margin:10px 0;
+    font-weight:bold;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin-bottom:8px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-bottom:8px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+.add{background:#22c55e;color:white;}
+.reset{background:#ef4444;color:white;}
+
+.soru{
+    background:rgba(255,255,255,0.08);
+    padding:12px;
+    margin:8px 0;
+    border-radius:12px;
+    position:relative;
+}
+
+.kim{
+    font-size:12px;
+    opacity:0.7;
+    margin-top:5px;
+}
+
+.sil{
+    position:absolute;
+    right:10px;
+    top:10px;
+    background:#ef4444;
+    border:none;
+    color:white;
+    border-radius:8px;
+    padding:5px 8px;
+    cursor:pointer;
+}
+
+/* sol alt yazı */
+.footer{
+    position:fixed;
+    bottom:10px;
+    left:10px;
+    font-size:12px;
+    opacity:0.6;
+    cursor:pointer;
+}
+
+/* kalp animasyonu */
+.kalp{
+    position:fixed;
+    font-size:30px;
+    animation: yukari 1s ease-out forwards;
+}
+
+@keyframes yukari{
+    0%{opacity:1; transform:translateY(0);}
+    100%{opacity:0; transform:translateY(-80px);}
+}
+</style>
+</head>
+
+<body>
+
+<h1>SORU SAYAR</h1>
+
+<div id="sayac">0</div>
+
+<input id="kim" placeholder="Kim sordu?">
+<input id="soru" placeholder="Soruyu yaz...">
+
+<button class="add" onclick="ekle()">➕ Soru Ekle</button>
+<button class="reset" onclick="sifirla()">🔄 Sıfırla</button>
+
+<div id="liste"></div>
+
+<div class="footer" onclick="kalpCik(event)">eda hepcan</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("data") || "[]");
+
+function guncelle(){
+    document.getElementById("sayac").innerText = data.length;
+
+    let html = "";
+
+    data.forEach((item, i)=>{
+        html += `
+        <div class="soru">
+            <div>
+                <b>${i+1}.</b> ${item.soru}
+            </div>
+            <div class="kim">👤 ${item.kim}</div>
+            <button class="sil" onclick="sil(${i})">🗑</button>
+        </div>`;
+    });
+
+    document.getElementById("liste").innerHTML = html;
+    localStorage.setItem("data", JSON.stringify(data));
+}
+
+function ekle(){
+    let kim = document.getElementById("kim").value;
+    let soru = document.getElementById("soru").value;
+
+    if(soru.trim() === "") return;
+
+    data.push({
+        kim: kim || "Bilinmiyor",
+        soru: soru
+    });
+
+    document.getElementById("kim").value = "";
+    document.getElementById("soru").value = "";
+
+    guncelle();
+}
+
+function sil(i){
+    data.splice(i,1);
+    guncelle();
+}
+
+function sifirla(){
+    data = [];
+    guncelle();
+}
+
+/* kalp efekti */
+function kalpCik(e){
+    let kalp = document.createElement("div");
+    kalp.className = "kalp";
+    kalp.innerHTML = "💖";
+    kalp.style.left = e.clientX + "px";
+    kalp.style.top = e.clientY + "px";
+
+    document.body.appendChild(kalp);
+
+    setTimeout(()=>kalp.remove(),1000);
+}
+
+guncelle();
+</script>
+
+</body>
+</html>
